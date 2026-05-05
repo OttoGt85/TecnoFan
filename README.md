@@ -129,6 +129,8 @@ Orden recomendado: **Supabase → Render (API) → Vercel (web)**.
 
    Si el panel de Render quedó con el typo `npm run db:deployyarn` (sin espacio entre `deploy` y `yarn`), el repo incluye el script **`db:deployyarn`** como alias de `db:deploy` para que el build no falle hasta que corrijas el comando en el dashboard.
 
+   **Si el build falla con `P1012` / “the URL must start with the protocol postgresql:// or postgres://”:** Prisma está leyendo `DATABASE_URL` y el valor no es una URI PostgreSQL válida. En **Supabase** → *Project Settings* → *Database* → *Connection string*, elige **URI** (no “JDBC” ni otros formatos), copia la cadena, sustituye `[YOUR-PASSWORD]` por la contraseña real del usuario de la base y pégala en Render como variable **`DATABASE_URL`** (mismo nombre exacto). Debe verse como `postgresql://postgres.…:5432/postgres` o `postgresql://…pooler…:6543/postgres`. Si la variable está vacía o solo existe `SUPABASE_DB_URL` u otro nombre, Prisma no la usa: renómbrala o duplica el valor en `DATABASE_URL`.
+
 6. Tras el deploy, comprueba `https://<tu-servicio>.onrender.com/api/health`.
 
 **Free tier:** el servicio puede “dormirse”; la primera petición tras inactividad tarda más (cold start).

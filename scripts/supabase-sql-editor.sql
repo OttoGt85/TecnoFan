@@ -1,22 +1,23 @@
 -- =============================================================================
--- Supabase → SQL Editor → pega y ejecuta por bloques (o todo el archivo).
+-- Supabase → SQL Editor → ejecuta por bloques (1, luego 2, luego 2b, etc.).
 --
--- IMPORTANTE: el esquema de tablas (User, Product, etc.) debe existir ya.
--- Créalo con Prisma desde tu máquina o CI, NO dupliques aquí todas las tablas:
---   npm run db:init-remote -- --seed
---   (o solo migraciones: npm run db:init-remote)
+-- Si ves: relation "User" does not exist → AÚN NO aplicaste las migraciones
+-- de Prisma en esta base. El SQL Editor NO crea las tablas del proyecto.
 --
--- Este archivo sirve para: comprobar conexión, ver tablas, y opcionalmente
--- insertar un admin de emergencia (contraseña en comentario abajo).
+-- En tu Mac, en la raíz del repo (con DATABASE_URL de Supabase en .env.deploy.local):
+--   npm run db:init-remote              ← solo tablas (migraciones)
+--   npm run db:init-remote -- --seed    ← tablas + datos demo
+--
+-- Luego vuelve aquí y ejecuta los bloques 3 y 4 si quieres el admin de emergencia.
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
--- 1) Comprobación rápida (siempre puedes ejecutar esto)
+-- 1) Comprobación rápida
 -- -----------------------------------------------------------------------------
 SELECT current_database() AS base, current_user AS usuario_servicio, now() AS hora;
 
 -- -----------------------------------------------------------------------------
--- 2) Tablas en esquema public (después de migrar con Prisma)
+-- 2) Tablas en esquema public
 -- -----------------------------------------------------------------------------
 SELECT table_name
 FROM information_schema.tables
@@ -24,30 +25,50 @@ WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
 ORDER BY table_name;
 
 -- -----------------------------------------------------------------------------
--- 3) OPCIONAL: admin de emergencia (solo si ya existe la tabla "User")
---     Email: admin@lula.dev
---     Contraseña en texto plano: admin123   ← cámbiala desde el panel del API
---     o ejecuta: npm run db:create-user -- --email ... --password ...
---
---     Hash bcrypt(10) de "admin123" (generado con bcryptjs del repo).
+-- 2b) ¿Existe ya la app (tabla User)?
 -- -----------------------------------------------------------------------------
-INSERT INTO "User" ("email", "password", "name", "role", "createdAt", "updatedAt")
-VALUES (
-  'admin@lula.dev',
-  '$2a$10$tdhvZe2euFp.BR8P8/8Z4eCVuaNGrBot2lpvOhM.yHbxCvcFlIjNq',
-  'Administrador',
-  'ADMIN'::"Role",
-  NOW(),
-  NOW()
-)
-ON CONFLICT ("email") DO UPDATE SET
-  "password" = EXCLUDED."password",
-  "name"     = EXCLUDED."name",
-  "role"     = EXCLUDED."role",
-  "updatedAt" = NOW();
+SELECT CASE
+  WHEN EXISTS (
+    SELECT 1 FROM information_schema.tables
+    WHERE table_schema = 'public' AND table_name = 'User'
+  )
+  THEN 'OK: existe "User". Puedes ejecutar el bloque 3 (admin opcional).'
+  ELSE 'FALTA: ejecuta en tu repo `npm run db:init-remote` con DATABASE_URL de ESTE proyecto, luego recarga el SQL Editor.'
+END AS estado_migraciones;
 
 -- -----------------------------------------------------------------------------
--- 4) Ver que el usuario quedó (sin mostrar hash completo en uso diario)
+-- 3) OPCIONAL: admin de emergencia (solo si la tabla "User" ya existe)
+--     Email: admin@lula.dev  |  Contraseña en claro: admin123
+--     Mejor después cámbiala: npm run db:create-user -- --email ... --password ...
+-- -----------------------------------------------------------------------------
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.tables
+    WHERE table_schema = 'public' AND table_name = 'User'
+  ) THEN
+    RAISE EXCEPTION
+      'No existe la tabla "User". Aplica primero las migraciones Prisma en esta base (desde tu repo: npm run db:init-remote).';
+  END IF;
+
+  INSERT INTO "User" ("email", "password", "name", "role", "createdAt", "updatedAt")
+  VALUES (
+    'admin@lula.dev',
+    '$2a$10$tdhvZe2euFp.BR8P8/8Z4eCVuaNGrBot2lpvOhM.yHbxCvcFlIjNq',
+    'Administrador',
+    'ADMIN'::"Role",
+    NOW(),
+    NOW()
+  )
+  ON CONFLICT ("email") DO UPDATE SET
+    "password"  = EXCLUDED."password",
+    "name"      = EXCLUDED."name",
+    "role"      = EXCLUDED."role",
+    "updatedAt" = NOW();
+END $$;
+
+-- -----------------------------------------------------------------------------
+-- 4) Ver el usuario admin (ejecutar solo si el bloque 3 terminó bien)
 -- -----------------------------------------------------------------------------
 SELECT "id", "email", "name", "role", left("password", 7) AS "password_prefix", "createdAt"
 FROM "User"

@@ -9,6 +9,7 @@
     "dev": "concurrently -n api,web -c blue,green \"npm run dev -w @lula/api\" \"npm run dev -w @lula/web\"",
     "db:migrate": "npm run db:migrate -w @lula/api",
     "db:seed": "npm run db:seed -w @lula/api",
+    "db:test-remote": "bash scripts/test-remote-db-connection.sh",
     "db:generate": "npm run db:generate -w @lula/api"
   },
   "devDependencies": {

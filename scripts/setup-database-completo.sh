@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# ⚠️  NO pegues este archivo en "SQL Editor" de Supabase. Eso solo acepta SQL (.sql).
+#     Ejecútalo en la terminal de tu Mac, en la raíz del repo:
+#       ./scripts/setup-database-completo.sh
+#       npm run db:setup-completo
 # =============================================================================
 # Orquesta TODO el ciclo contra tu base remota (Supabase), en orden:
 #

@@ -1,4 +1,10 @@
 -- =============================================================================
+-- Supabase → SQL Editor → SOLO este archivo .sql (comentarios -- y sentencias SQL).
+--
+-- NO pegues aquí archivos .sh (p. ej. setup-database-completo.sh). Si pegas una
+-- línea como #!/usr/bin/env bash, Supabase responde: syntax error at or near "#!/".
+-- Los scripts bash se ejecutan en tu Mac, en la terminal del repo, no en SQL Editor.
+--
 -- Supabase → SQL Editor → ejecuta por bloques (1, luego 2, luego 2b, etc.).
 --
 -- Si ves: relation "User" does not exist → AÚN NO aplicaste las migraciones

@@ -7,6 +7,7 @@
 # .env.deploy.local como DATABASE_URL=postgresql://...
 #
 # Uso (raíz del repo):
+#   ./scripts/setup-database-completo.sh        # conexión + migraciones + seed (todo en uno)
 #   ./scripts/init-remote-database.sh           # solo migraciones
 #   ./scripts/init-remote-database.sh --seed    # migraciones + seed
 #   DATABASE_URL="postgresql://..." ./scripts/init-remote-database.sh --seed

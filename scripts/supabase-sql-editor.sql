@@ -5,8 +5,9 @@
 -- de Prisma en esta base. El SQL Editor NO crea las tablas del proyecto.
 --
 -- En tu Mac, en la raíz del repo (con DATABASE_URL de Supabase en .env.deploy.local):
---   npm run db:init-remote              ← solo tablas (migraciones)
---   npm run db:init-remote -- --seed    ← tablas + datos demo
+--   npm run db:setup-completo   ← conexión + TODAS las tablas + seed (recomendado)
+--   npm run db:init-remote              ← solo migraciones (tablas)
+--   npm run db:init-remote -- --seed    ← migraciones + seed (igual que arriba en dos pasos)
 --
 -- Luego vuelve aquí y ejecuta los bloques 3 y 4 si quieres el admin de emergencia.
 -- =============================================================================

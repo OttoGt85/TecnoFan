@@ -11,6 +11,7 @@
     "db:seed": "npm run db:seed -w @lula/api",
     "db:test-remote": "bash scripts/test-remote-db-connection.sh",
     "db:init-remote": "bash scripts/init-remote-database.sh",
+    "db:setup-completo": "bash scripts/setup-database-completo.sh",
     "db:create-user": "bash scripts/create-api-user.sh",
     "db:generate": "npm run db:generate -w @lula/api"
   },
